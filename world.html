@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>世界领导人思维测试 — 你的政治形象最像谁？</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+  :root{
+    --un-blue:#009EDB;--un-dark:#1A365D;--un-navy:#0A1628;
+    --un-light:#4B92DB;--un-pale:#E8F4FD;--un-gold:#D4A843;
+    --bg:#F5F7FA;--bg2:#FFFFFF;--card:#FFFFFF;--card-hover:#FAFBFC;
+    --text:#1A202C;--text2:#4A5568;--text3:#A0AEC0;
+    --border:#E2E8F0;--shadow:0 1px 3px rgba(0,0,0,0.08);
+    --shadow2:0 4px 16px rgba(0,0,0,0.1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter','Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  /* BG */
+  .bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(circle at 1px 1px,rgba(0,158,219,0.03) 1px,transparent 0);
+    background-size:40px 40px}
+  .bg-glow{position:fixed;top:-200px;right:-200px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,158,219,0.06),transparent 70%);pointer-events:none;z-index:0}
+  .container{max-width:800px;margin:0 auto;padding:20px;position:relative;z-index:1}
+  /* UN Laurel */
+  .un-emblem{width:80px;height:80px;margin:0 auto 20px;opacity:0.9}
+  .un-emblem svg{width:100%;height:100%}
+  /* Header */
+  .header{text-align:center;padding:50px 20px 30px}
+  .header h1{font-family:'Inter','Noto Sans SC',sans-serif;font-size:2em;font-weight:700;color:var(--un-dark);letter-spacing:1px;margin-bottom:8px}
+  .header .subtitle{font-size:0.95em;color:var(--un-blue);font-weight:500;letter-spacing:2px}
+  .header .desc{color:var(--text2);font-size:0.85em;margin-top:20px;line-height:2;max-width:600px;margin-left:auto;margin-right:auto}
+  .un-line{width:60px;height:3px;background:var(--un-blue);margin:20px auto;border-radius:2px}
+  /* Tags */
+  .dim-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:25px 0}
+  .dim-tag{padding:5px 14px;border:1px solid var(--border);border-radius:20px;font-size:0.72em;color:var(--text2);background:var(--bg2);font-weight:500;letter-spacing:0.5px}
+  .dim-tag.personality{border-color:var(--un-light);color:var(--un-blue)}
+  /* Start btn */
+  .start-btn{display:block;margin:35px auto 20px;padding:14px 50px;font-family:'Inter',sans-serif;font-size:1em;font-weight:600;color:white;background:var(--un-blue);border:none;border-radius:8px;cursor:pointer;letter-spacing:1px;transition:all 0.3s;box-shadow:0 2px 8px rgba(0,158,219,0.3)}
+  .start-btn:hover{background:#0086BE;transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,158,219,0.4)}
+  /* Progress */
+  .progress-wrapper{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);padding:14px 20px;border-bottom:1px solid var(--border);transition:all 0.3s}
+  .progress-wrapper.hidden{display:none}
+  .progress-info{display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.75em;color:var(--text3);font-weight:500}
+  .progress-bar{width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--un-blue),var(--un-light));border-radius:2px;transition:width 0.5s ease}
+  .screen{display:none}.screen.active{display:block}
+  /* Question */
+  .question-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:35px 30px;margin:20px 0;animation:fadeUp 0.45s ease;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--un-blue),var(--un-light))}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .q-number{font-size:0.75em;color:var(--text3);font-weight:600;letter-spacing:1px;margin-bottom:15px;text-transform:uppercase}
+  .q-type{display:inline-block;padding:2px 10px;background:var(--un-pale);border-radius:10px;font-size:0.7em;color:var(--un-blue);margin-left:8px;font-weight:600}
+  .q-type.personality-tag{background:#FFF5E6;color:#D4A843}
+  .q-text{font-family:'Noto Serif SC','Inter',serif;font-size:1.08em;font-weight:600;line-height:1.9;margin-bottom:22px;color:var(--text)}
+  .q-scenario{font-size:0.88em;color:var(--text2);line-height:1.8;margin-bottom:20px;padding:14px 18px;border-left:3px solid var(--un-blue);background:var(--un-pale);border-radius:0 8px 8px 0}
+  /* Options - Likert */
+  .options-likert{display:flex;flex-direction:column;gap:8px}
+  .option-likert{display:flex;align-items:center;gap:14px;padding:13px 18px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s}
+  .option-likert:hover{border-color:var(--un-light);background:var(--un-pale);padding-left:22px}
+  .option-likert.selected{border-color:var(--un-blue);background:var(--un-pale);box-shadow:inset 3px 0 0 var(--un-blue)}
+  .option-radio{width:18px;height:18px;border:2px solid var(--text3);border-radius:50%;flex-shrink:0;position:relative;transition:all 0.2s}
+  .option-likert.selected .option-radio{border-color:var(--un-blue)}
+  .option-likert.selected .option-radio::after{content:'';position:absolute;top:3px;left:3px;right:3px;bottom:3px;background:var(--un-blue);border-radius:50%}
+  .option-label{font-size:0.9em;color:var(--text);line-height:1.5}
+  /* Binary */
+  .options-binary{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .option-binary{padding:25px 20px;background:var(--bg);border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:center;transition:all 0.3s}
+  .option-binary:hover{border-color:var(--un-light);transform:translateY(-3px);box-shadow:var(--shadow2)}
+  .option-binary.selected{border-color:var(--un-blue);background:var(--un-pale)}
+  .option-binary .ob-icon{font-size:2em;margin-bottom:10px;display:block}
+  .option-binary .ob-title{font-weight:700;font-size:1em;margin-bottom:8px;color:var(--un-dark)}
+  .option-binary .ob-desc{font-size:0.78em;color:var(--text2);line-height:1.6}
+  /* Slider */
+  .options-slider{padding:10px 0}
+  .slider-labels{display:flex;justify-content:space-between;margin-bottom:16px;font-size:0.82em;font-weight:500}
+  .slider-labels span:first-child{color:#E53E3E}.slider-labels span:last-child{color:var(--un-blue)}
+  .slider-ticks{display:flex;justify-content:space-between;padding:0 2px;margin-bottom:4px}
+  .slider-tick{width:1px;height:5px;background:var(--border)}
+  input[type="range"]{-webkit-appearance:none;width:100%;height:5px;background:linear-gradient(90deg,#E53E3E,var(--text3) 50%,var(--un-blue));border-radius:3px;outline:none}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:white;border:3px solid var(--un-blue);border-radius:50%;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.15)}
+  .slider-pct{text-align:center;margin-top:12px;font-size:1.3em;color:var(--un-dark);font-weight:700}
+  .slider-desc{text-align:center;margin-top:4px;font-size:0.8em;color:var(--text3);min-height:1.4em}
+  /* Ranking */
+  .options-ranking{display:flex;flex-direction:column;gap:8px}
+  .rank-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:grab;transition:all 0.2s;user-select:none}
+  .rank-item:active{cursor:grabbing}.rank-item:hover{border-color:var(--un-light)}
+  .rank-item.dragging{opacity:0.4;border-color:var(--un-blue)}.rank-item.drag-over{border-color:var(--un-blue);background:var(--un-pale)}
+  .rank-num{width:26px;height:26px;background:var(--un-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78em;color:var(--un-blue);font-weight:700;flex-shrink:0}
+  .rank-text{flex:1;font-size:0.88em}.rank-handle{color:var(--text3);font-size:1.1em;flex-shrink:0}
+  /* Nav */
+  .nav-btns{display:flex;justify-content:space-between;margin:25px 0 50px;gap:15px}
+  .nav-btn{padding:11px 30px;font-size:0.88em;font-weight:600;border:1px solid var(--border);background:white;color:var(--text2);border-radius:8px;cursor:pointer;transition:all 0.2s}
+  .nav-btn:hover{border-color:var(--un-blue);color:var(--un-blue)}
+  .nav-btn.primary{border-color:var(--un-blue);color:white;background:var(--un-blue)}
+  .nav-btn.primary:hover{background:#0086BE}
+  .nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+  /* Loading */
+  .loading-wrap{text-align:center;padding:100px 20px}
+  .loading-globe{width:80px;height:80px;margin:0 auto 25px;border:3px solid var(--border);border-top-color:var(--un-blue);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-text{font-size:1.1em;color:var(--un-dark);font-weight:600;letter-spacing:1px}
+  .loading-sub{color:var(--text3);font-size:0.8em;margin-top:8px}
+  /* Result */
+  .result-card{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:20px 0;animation:fadeUp 0.6s ease;box-shadow:var(--shadow2)}
+  .result-header{background:linear-gradient(135deg,var(--un-dark),#2A4A7F);padding:45px 30px;text-align:center;color:white;position:relative}
+  .result-match{font-size:0.8em;opacity:0.7;letter-spacing:3px;text-transform:uppercase}
+  .result-name{font-size:2.8em;font-weight:700;margin:10px 0;letter-spacing:2px}
+  .result-title{font-size:0.88em;opacity:0.8;letter-spacing:1px}
+  .result-ideology{display:inline-block;margin-top:15px;padding:6px 20px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:20px;font-size:0.85em;font-weight:600;letter-spacing:1px}
+  .result-pct{display:inline-block;margin-top:10px;padding:4px 18px;border:1px solid rgba(255,255,255,0.3);border-radius:4px;font-size:1em;font-weight:700}
+  .result-body{padding:35px 30px}
+  .result-desc{font-size:0.92em;line-height:2.2;color:var(--text2);margin-bottom:25px;text-indent:2em}
+  .result-quote{font-family:'Noto Serif SC',serif;font-size:1em;padding:20px 24px;border-left:3px solid var(--un-blue);background:var(--un-pale);color:var(--text);margin-bottom:30px;line-height:1.9;border-radius:0 8px 8px 0;position:relative}
+  .ideology-card{background:linear-gradient(135deg,#F0F9FF,#EBF4FF);border:1px solid #BEE3F8;border-radius:12px;padding:20px 24px;margin-bottom:30px}
+  .ideology-card h4{color:var(--un-dark);font-size:0.95em;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .ideology-card h4::before{content:'';display:inline-block;width:4px;height:16px;background:var(--un-blue);border-radius:2px}
+  .ideology-card p{font-size:0.85em;color:var(--text2);line-height:1.9}
+  .section-title{font-size:1.1em;font-weight:700;color:var(--un-dark);text-align:center;margin-bottom:5px}
+  .section-sub{text-align:center;font-size:0.72em;color:var(--text3);margin-bottom:20px}
+  .radar-container{display:flex;justify-content:center;margin:20px 0}
+  .dim-section{margin:25px 0}
+  .dim-section-label{font-size:0.8em;font-weight:700;color:var(--un-dark);letter-spacing:1px;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid var(--border);text-transform:uppercase}
+  .dim-bars{display:flex;flex-direction:column;gap:16px;margin:12px 0 25px}
+  .dim-bar-labels{display:flex;justify-content:space-between;font-size:0.72em;margin-bottom:4px;font-weight:500}
+  .dim-bar-labels .left{color:#E53E3E}.dim-bar-labels .right{color:var(--un-blue)}
+  .dim-bar-labels .name{color:var(--un-dark);font-weight:700}
+  .dim-bar-track{height:6px;background:var(--border);border-radius:3px;position:relative}
+  .dim-bar-marker{position:absolute;top:-5px;width:16px;height:16px;background:var(--un-blue);border-radius:50%;transform:translateX(-50%);box-shadow:0 1px 4px rgba(0,158,219,0.4);transition:left 1s ease;border:2px solid white}
+  .dim-bar-marker.leader-marker{width:10px;height:10px;top:-2px;background:#E53E3E;box-shadow:0 1px 3px rgba(229,62,62,0.4)}
+  .top-matches{margin:30px 0}
+  .match-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .match-rank{font-size:1.3em;font-weight:800;color:var(--un-blue);width:32px;text-align:center}
+  .match-info{flex:1}.match-name{font-weight:700;font-size:0.95em;margin-bottom:2px}
+  .match-title-small{font-size:0.7em;color:var(--text3)}
+  .match-ideo{font-size:0.65em;color:var(--un-blue);font-weight:600;margin-top:1px}
+  .match-bar-wrap{width:100px}.match-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+  .match-bar-inner{height:100%;background:linear-gradient(90deg,var(--un-dark),var(--un-blue));border-radius:3px;transition:width 1s ease}
+  .match-pct{font-size:0.75em;color:var(--un-blue);text-align:right;margin-top:2px;font-weight:600}
+  .share-section{text-align:center;margin:35px 0 15px}
+  .restart-btn{display:inline-block;margin:8px;padding:12px 40px;font-size:0.95em;font-weight:600;border:2px solid var(--un-blue);background:transparent;color:var(--un-blue);border-radius:8px;cursor:pointer;transition:all 0.3s}
+  .restart-btn:hover{background:var(--un-blue);color:white}
+  .footer{text-align:center;padding:35px 20px;color:var(--text3);font-size:0.72em;line-height:2}
+  @media(max-width:600px){
+    .header h1{font-size:1.5em}.question-card{padding:25px 18px}
+    .options-binary{grid-template-columns:1fr}.result-name{font-size:2em}
+    .container{padding:12px}
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+<div class="progress-wrapper hidden" id="progressBar">
+  <div class="progress-info"><span id="pLabel"></span><span id="pPct">0%</span></div>
+  <div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+</div>
+<div class="container">
+
+<!-- START -->
+<div class="screen active" id="startScreen">
+  <div class="header">
+    <div class="un-emblem">
+      <svg viewBox="0 0 100 100" fill="none">
+        <!-- Simplified UN-style laurel wreath -->
+        <circle cx="50" cy="50" r="44" stroke="#009EDB" stroke-width="1.5" opacity="0.3"/>
+        <circle cx="50" cy="50" r="38" stroke="#009EDB" stroke-width="1" opacity="0.15"/>
+        <!-- Laurel left -->
+        <path d="M25 70 Q20 55 25 40 Q28 48 30 55 Q27 60 25 70Z" fill="#009EDB" opacity="0.2"/>
+        <path d="M22 65 Q15 50 22 35 Q25 43 27 50 Q24 55 22 65Z" fill="#009EDB" opacity="0.15"/>
+        <path d="M20 58 Q12 45 20 30 Q22 38 24 45 Q21 50 20 58Z" fill="#009EDB" opacity="0.1"/>
+        <!-- Laurel right -->
+        <path d="M75 70 Q80 55 75 40 Q72 48 70 55 Q73 60 75 70Z" fill="#009EDB" opacity="0.2"/>
+        <path d="M78 65 Q85 50 78 35 Q75 43 73 50 Q76 55 78 65Z" fill="#009EDB" opacity="0.15"/>
+        <path d="M80 58 Q88 45 80 30 Q78 38 76 45 Q79 50 80 58Z" fill="#009EDB" opacity="0.1"/>
+        <!-- Globe -->
+        <circle cx="50" cy="48" r="16" stroke="#009EDB" stroke-width="1.5" opacity="0.5"/>
+        <ellipse cx="50" cy="48" rx="8" ry="16" stroke="#009EDB" stroke-width="1" opacity="0.3"/>
+        <line x1="34" y1="48" x2="66" y2="48" stroke="#009EDB" stroke-width="1" opacity="0.3"/>
+        <text x="50" y="82" text-anchor="middle" fill="#009EDB" font-size="7" font-family="Inter,sans-serif" font-weight="600" opacity="0.6">WORLD LEADER TEST</text>
+      </svg>
+    </div>
+    <h1>世界领导人思维测试</h1>
+    <p class="subtitle">WORLD LEADER MIND TEST</p>
+    <div class="un-line"></div>
+    <p class="desc">
+      本测试基于国际政治科学理论框架，通过八个核心维度分析你的政治倾向与人格特质，
+      从一战后至今的28位世界著名领导人中匹配与你最为相近者，并给出你的政治形象在政治科学上的定义。<br>
+      共 50 道题目，涵盖经济观、权力观、国际观、社会观、人格特质等多种维度。
+    </p>
+    <div class="dim-tags">
+      <span class="dim-tag">Economic 经济观</span><span class="dim-tag">Authority 权力观</span>
+      <span class="dim-tag">Nationalism 民族观</span><span class="dim-tag">Social 社会观</span>
+      <span class="dim-tag">Change 变革观</span><span class="dim-tag">Diplomacy 外交观</span>
+      <span class="dim-tag personality">Charisma 领导魅力</span><span class="dim-tag personality">Pragmatism 务实程度</span>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">START TEST / 开始测试</button>
+  <div class="footer">本测试仅供娱乐与教育参考，不代表任何政治立场<br>This test is for entertainment and educational purposes only</div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quizScreen">
+  <div id="qContainer"></div>
+  <div class="nav-btns">
+    <button class="nav-btn" id="prevBtn" onclick="prevQ()" disabled>上一题</button>
+    <button class="nav-btn primary" id="nextBtn" onclick="nextQ()">下一题</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="screen" id="loadingScreen">
+  <div class="loading-wrap">
+    <div class="loading-globe"></div>
+    <div class="loading-text">Analyzing Your Political Profile...</div>
+    <div class="loading-sub">正在从28位世界领导人中匹配你的政治形象</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="resultScreen"></div>
+</div>
+
+<script>
+// ========== LEADERS (28) ==========
+// d:[经济(0国控-100市场),权威(0威权-100民主),民族(0国际-100民族),社会(0保守-100进步),变革(0秩序-100革命),外交(0鹰派-100鸽派),魅力(0技术-100魅力),务实(0意识形态-100务实)]
+const L=[
+{n:"富兰克林·罗斯福",en:"Franklin D. Roosevelt",t:"美国总统 (1933-1945)",d:[35,72,35,65,55,45,82,75],
+ ideo:"新政自由主义 New Deal Liberalism",
+ ideoDesc:"主张通过积极的政府干预来修正资本主义弊端，在维护民主制度的框架内推行社会保障和经济调控，既不走向社会主义也不放任自由市场。这一理念奠定了现代福利国家的基础。",
+ desc:"你是一位具有非凡亲和力的改革型领导者。你相信政府有责任保护弱势群体，善于在危机中团结各方力量。你具有极强的沟通能力和政治手腕，能在保守与激进之间找到恰到好处的平衡点。",
+ q:"The only thing we have to fear is fear itself."},
+{n:"温斯顿·丘吉尔",en:"Winston Churchill",t:"英国首相 (1940-1945, 1951-1955)",d:[55,62,72,32,30,22,88,65],
+ ideo:"保守帝国主义 Conservative Imperialism",
+ ideoDesc:"坚持传统价值观和国家荣耀，主张维护帝国秩序和英国在世界事务中的主导地位。经济上偏向自由市场，政治上捍卫议会民主，但在国际关系中主张以实力说话。",
+ desc:"你是一位在逆境中最能发光的领袖。你坚韧不拔、意志如铁，善于用激情澎湃的演说鼓舞人心。你对传统和历史有深厚的尊重，在危急时刻展现超凡的决断力和领导力。",
+ q:"We shall never surrender."},
+{n:"阿道夫·希特勒",en:"Adolf Hitler",t:"德国元首 (1933-1945)",d:[38,2,98,5,95,5,95,12],
+ ideo:"国家社会主义 / 纳粹主义 National Socialism",
+ ideoDesc:"一种极端民族主义与种族主义意识形态，主张通过极权国家实现所谓的民族复兴。它反对自由民主、马克思主义和国际主义，追求绝对的领袖权威和民族扩张。这是20世纪最具破坏力的政治意识形态之一。",
+ desc:"你具有极强的煽动力和意志力，能让追随者为你的愿景赴汤蹈火。你对自己的信念有狂热般的执着，行事极端且不留余地。你善于利用民众的不满情绪，但缺乏对多元价值的包容。",
+ q:"If you tell a big enough lie and tell it frequently enough, it will be believed."},
+{n:"约瑟夫·斯大林",en:"Joseph Stalin",t:"苏联领导人 (1924-1953)",d:[5,2,45,8,78,12,58,32],
+ ideo:"斯大林主义 Stalinism",
+ ideoDesc:"马克思列宁主义的极端化变体，强调高度集中的计划经济、一党专政、个人崇拜和国家恐怖。以工业化和军事化为核心目标，通过大清洗和集体化实现对社会的全面控制。",
+ desc:"你是一位冷酷高效的权力整合者。你信奉绝对的组织纪律和计划体制，善于在幕后布局和操控。你的意志坚如磐石，为了目标可以牺牲一切，包括曾经的盟友。",
+ q:"Death is the solution to all problems. No man — no problem."},
+{n:"贝尼托·墨索里尼",en:"Benito Mussolini",t:"意大利独裁者 (1922-1943)",d:[35,5,90,8,85,15,88,22],
+ ideo:"法西斯主义 Fascism",
+ ideoDesc:"强调国家至上、民族荣耀和领袖权威的极权意识形态。反对自由主义和社会主义，主张通过统合主义（国家调和阶级矛盾）实现民族复兴，以暴力和独裁为手段。",
+ desc:"你是一位充满戏剧感的强人型领导者。你善于表演、长于造势，追求国家的荣耀和秩序。你有强烈的民族自豪感，相信强有力的领导和纪律是国家强大的基础。",
+ q:"It is better to live one day as a lion than 100 years as a sheep."},
+{n:"夏尔·戴高乐",en:"Charles de Gaulle",t:"法国总统 (1959-1969)",d:[40,55,82,35,45,40,75,65],
+ ideo:"戴高乐主义 Gaullism",
+ ideoDesc:"一种独特的法国民族保守主义，强调国家独立、大国地位和民族尊严。在国际上奉行独立于美苏的第三条路线，在国内推行强总统制和现代化改革。既非左也非右，而是\"法兰西\"。",
+ desc:"你是一位有着强烈民族尊严感的独立型领导者。你不愿依附任何阵营，坚持走自己的路。你有远大的国家抱负，善于在大国博弈中为自己的国家争取独立空间和应有地位。",
+ q:"France cannot be France without greatness."},
+{n:"圣雄甘地",en:"Mahatma Gandhi",t:"印度独立运动领袖",d:[28,78,65,72,82,95,92,38],
+ ideo:"和平民族主义 Pacifist Nationalism",
+ ideoDesc:"通过非暴力不合作运动追求民族独立和社会正义。结合了民族自决权、宗教宽容、社会平等和经济自足的理念，强调精神力量和道德感召力，而非武力和政治权谋。",
+ desc:"你是一位以道德力量改变世界的理想主义者。你坚信暴力不能解决根本问题，非暴力抵抗才是最强大的武器。你生活简朴、身体力行，用个人的牺牲来感召千万人。",
+ q:"Be the change you wish to see in the world."},
+{n:"纳尔逊·曼德拉",en:"Nelson Mandela",t:"南非总统 (1994-1999)",d:[45,88,38,82,62,82,88,72],
+ ideo:"自由民主和解主义 Liberal Reconciliation",
+ ideoDesc:"在追求社会正义的同时，强调种族和解、包容与宽恕。主张通过民主制度、法治和对话来弥合社会裂痕，既不走向报复性政治，也不放弃对公平正义的追求。",
+ desc:"你是一位具有超凡宽容精神的和解型领导者。你能够超越个人恩怨，从大局出发寻求各方共存。你深知仇恨只会带来毁灭，唯有宽恕和包容才能建设一个真正的新社会。",
+ q:"Education is the most powerful weapon which you can use to change the world."},
+{n:"玛格丽特·撒切尔",en:"Margaret Thatcher",t:"英国首相 (1979-1990)",d:[92,55,65,22,62,28,72,58],
+ ideo:"新自由主义 Neoliberalism",
+ ideoDesc:"主张最小化政府干预、私有化国有企业、放松管制和自由贸易。认为市场机制是最有效的资源配置方式，反对福利国家和工会力量。这一思潮深刻重塑了20世纪后期的全球经济格局。",
+ desc:"你是一位意志坚定的市场改革者。你信奉自由市场的力量，不惧怕打破既有利益格局。你做事果断、立场鲜明，\"铁娘子\"的风格使你既受敬佩也招致争议。",
+ q:"There is no alternative."},
+{n:"罗纳德·里根",en:"Ronald Reagan",t:"美国总统 (1981-1989)",d:[88,62,62,18,48,25,88,52],
+ ideo:"新保守主义 Neoconservatism",
+ ideoDesc:"将自由市场经济学与强硬的外交军事政策相结合，主张减税、削减政府开支、增强国防力量。在国内推行保守社会价值观，在国际上以实力对抗共产主义阵营。",
+ desc:"你是一位极具个人魅力的保守派领袖。你善于用简洁有力的语言传达复杂的理念，让人们相信美好的未来。你乐观、自信、幽默，相信个人自由和传统价值观的力量。",
+ q:"Government is not the solution to our problem; government is the problem."},
+{n:"菲德尔·卡斯特罗",en:"Fidel Castro",t:"古巴领导人 (1959-2008)",d:[5,5,55,48,92,18,82,22],
+ ideo:"革命社会主义 Revolutionary Socialism",
+ ideoDesc:"通过武装革命推翻资本主义制度，建立以公有制和计划经济为基础的社会主义国家。强调反帝国主义、民族独立和社会平等，但往往伴随一党专政和个人崇拜。",
+ desc:"你是一位永不妥协的革命家。你对现有秩序有深刻的不满，相信只有通过彻底的变革才能实现真正的公平。你意志坚强、演说出色，能在最艰难的环境中坚持自己的信念。",
+ q:"A revolution is not a bed of roses."},
+{n:"弗拉基米尔·列宁",en:"Vladimir Lenin",t:"苏联缔造者 (1917-1924)",d:[3,5,28,52,98,12,72,35],
+ ideo:"马克思列宁主义 Marxism-Leninism",
+ ideoDesc:"在马克思主义基础上发展出的革命理论，强调无产阶级先锋队（共产党）领导的暴力革命、无产阶级专政和计划经济。主张消灭私有制和阶级差异，建立共产主义社会。",
+ desc:"你是一位理论深邃的革命思想家。你善于将抽象的理论转化为行动纲领，在混乱中抓住历史机遇。你冷静、坚定、富有战略眼光，相信历史站在革命者一边。",
+ q:"There are decades where nothing happens; and there are weeks where decades happen."},
+{n:"约翰·肯尼迪",en:"John F. Kennedy",t:"美国总统 (1961-1963)",d:[45,78,40,68,52,42,92,62],
+ ideo:"自由国际主义 Liberal Internationalism",
+ ideoDesc:"主张通过国际合作、多边机制和发展援助来维护世界和平与自由。在国内推行社会改革和民权运动，在国际上倡导民主价值观的全球传播，同时不放弃军事威慑。",
+ desc:"你是一位充满理想主义的年轻领袖。你相信一个国家的伟大不在于它的军事力量，而在于它对公民的承诺。你善于激励人们追求更高的目标，具有令人难以抗拒的个人魅力。",
+ q:"Ask not what your country can do for you — ask what you can do for your country."},
+{n:"贝拉克·奥巴马",en:"Barack Obama",t:"美国总统 (2009-2017)",d:[42,82,28,82,38,65,88,78],
+ ideo:"进步自由主义 Progressive Liberalism",
+ ideoDesc:"在自由民主框架内推动社会进步，关注种族平等、医疗保障、环境保护和弱势群体权益。主张温和渐进的改革，通过理性对话和制度建设实现社会公正，反对极端和分裂。",
+ desc:"你是一位理性温和的进步主义者。你相信对话和共识的力量，善于从不同视角理解问题。你有出色的表达能力和学术素养，追求在现有制度框架内实现最大程度的社会进步。",
+ q:"Change will not come if we wait for some other person. We are the ones we've been waiting for."},
+{n:"唐纳德·特朗普",en:"Donald Trump",t:"美国总统 (2017-2021, 2025-)",d:[72,32,92,12,58,32,95,28],
+ ideo:"右翼民粹主义 Right-wing Populism",
+ ideoDesc:"以\"人民\"对抗\"精英\"为核心叙事，结合经济民族主义、反移民立场和传统价值观。质疑全球化和国际机构，强调国家主权和本国优先。善于利用社交媒体和情绪动员来绕过传统政治建制。",
+ desc:"你是一位打破常规的颠覆型领导者。你直言不讳、我行我素，善于抓住普通人的不满情绪。你不信任精英阶层和传统媒体，相信自己的直觉胜过专家的建议。你的风格让你要么被爱戴要么被憎恶，很少有中间地带。",
+ q:"Make America Great Again."},
+{n:"弗拉基米尔·普京",en:"Vladimir Putin",t:"俄罗斯总统 (2000-)",d:[45,8,88,12,38,18,65,62],
+ ideo:"威权民族主义 Authoritarian Nationalism",
+ ideoDesc:"将强人政治与民族复兴叙事相结合，通过控制媒体、压制反对派和操纵选举来维持统治。在国际上追求大国地位和势力范围，以地缘政治博弈的视角看待世界秩序。",
+ desc:"你是一位冷静精算的战略型领导者。你善于在幕后操控局势，耐心等待最佳时机出手。你重视国家实力和地缘政治，相信在国际丛林中只有强者才能生存。",
+ q:"Whoever does not miss the Soviet Union has no heart. Whoever wants it back has no brain."},
+{n:"安格拉·默克尔",en:"Angela Merkel",t:"德国总理 (2005-2021)",d:[62,80,22,68,18,72,22,92],
+ ideo:"中间实用主义 Centrist Pragmatism",
+ ideoDesc:"超越传统左右之争，以理性分析和实际效果为决策依据。在经济上倾向自由市场但接受社会保障，在社会议题上渐进开放，在国际上坚持多边主义和规则秩序。代表了后意识形态时代的务实治理风格。",
+ desc:"你是一位低调而高效的务实型领导者。你不追求聚光灯，但在关键时刻做出正确决策。你的风格是分析、等待、然后果断行动。你以理性和冷静著称，很少被情绪左右。",
+ q:"You could say I am an interested observer of my own life."},
+{n:"李光耀",en:"Lee Kuan Yew",t:"新加坡总理 (1959-1990)",d:[75,18,52,38,52,55,55,95],
+ ideo:"威权发展主义 Authoritarian Developmentalism",
+ ideoDesc:"在政治上实行有限民主和威权控制，在经济上推行开放的市场经济和亲商政策。以经济发展和社会稳定为核心目标，认为发展中国家不能照搬西方民主模式，需要强有力的政府来推动现代化。",
+ desc:"你是一位极其务实的现代化推手。你相信好的治理比民主形式更重要，结果比程序更关键。你思维清晰、执行力强，善于在有限的条件下创造最大的成果。",
+ q:"If you can't think because you can't chew, try a banana."},
+{n:"乌戈·查韦斯",en:"Hugo Chávez",t:"委内瑞拉总统 (1999-2013)",d:[8,15,62,58,78,28,92,18],
+ ideo:"玻利瓦尔社会主义 Bolivarian Socialism",
+ ideoDesc:"结合了拉美反帝传统、民粹主义和社会主义经济政策。主张通过石油国有化、社会福利扩张和直接民主来实现社会公正，反对美国霸权和新自由主义，但常伴随独裁倾向和经济困境。",
+ desc:"你是一位激情四溢的民粹革命者。你天生善于演讲，能与底层民众产生强烈共鸣。你憎恶不平等和帝国主义，相信资源国有化和社会福利能让穷人翻身。",
+ q:"Being rich is not a crime, but being rich in a poor country is."},
+{n:"贾瓦哈拉尔·尼赫鲁",en:"Jawaharlal Nehru",t:"印度总理 (1947-1964)",d:[25,72,42,68,55,72,72,55],
+ ideo:"民主社会主义 Democratic Socialism",
+ ideoDesc:"在民主制度框架内追求社会主义目标，通过计划经济、国有化和土地改革实现社会公平。在国际上奉行不结盟政策，既不倒向西方也不倒向苏联，追求第三世界的独立自主。",
+ desc:"你是一位有着深厚知识分子情怀的建国领袖。你相信民主和社会主义可以兼容，追求工业现代化和社会公正的双重目标。你有国际视野，主张在大国博弈中保持独立。",
+ q:"The light has gone out of our lives, and there is darkness everywhere."},
+{n:"维利·勃兰特",en:"Willy Brandt",t:"德国总理 (1969-1974)",d:[30,85,18,78,45,82,68,72],
+ ideo:"社会民主主义 Social Democracy",
+ ideoDesc:"在资本主义制度框架内通过民主手段实现社会公正。主张混合经济、完善的社会福利体系、工人参与管理和渐进式改良。在国际上推行缓和政策（如东方政策），反对冷战对抗思维。",
+ desc:"你是一位有道德勇气的和解者。你相信对话胜于对抗，即使面对敌人也愿意迈出和解的第一步。你关注社会公平和人权，同时具有化解历史恩怨的远见和勇气。",
+ q:"Peace is not everything, but without peace, everything is nothing."},
+{n:"奥古斯托·皮诺切特",en:"Augusto Pinochet",t:"智利独裁者 (1973-1990)",d:[92,3,72,5,58,8,32,48],
+ ideo:"军事新自由主义 Military Neoliberalism",
+ ideoDesc:"通过军事政变上台后推行激进的自由市场改革（\"芝加哥男孩\"方案）。在政治上实行铁腕独裁和人权压制，在经济上推行私有化、放松管制和自由贸易。这种\"枪口下的自由市场\"模式存在深刻的内在矛盾。",
+ desc:"你相信秩序和效率高于一切。你认为有时候民主太过混乱，需要铁腕来维持社会稳定和经济发展。你对市场自由有信仰，但对政治自由持保留态度。",
+ q:"Democracy is the breeding ground of communism."},
+{n:"切·格瓦拉",en:"Che Guevara",t:"革命家 (1928-1967)",d:[3,8,22,58,98,8,92,5],
+ ideo:"革命马克思主义 Revolutionary Marxism",
+ ideoDesc:"信奉通过武装革命在全球范围内推翻资本主义和帝国主义。将游击战理论与国际主义相结合，强调革命者的牺牲精神和道德纯洁性。追求全人类的彻底解放，反对一切形式的压迫和剥削。",
+ desc:"你是一位永不妥协的革命浪漫主义者。你愿意为信念牺牲一切，追求绝对的公平和正义。你蔑视安逸和妥协，相信只有通过斗争才能改变这个不公的世界。",
+ q:"If you tremble with indignation at every injustice, then you are a comrade of mine."},
+{n:"沃洛迪米尔·泽连斯基",en:"Volodymyr Zelenskyy",t:"乌克兰总统 (2019-)",d:[55,75,72,62,52,32,88,65],
+ ideo:"战时民主民族主义 Wartime Democratic Nationalism",
+ ideoDesc:"在外部侵略的背景下，将民主价值观与强烈的民族认同相结合。以捍卫国家主权和领土完整为核心使命，通过个人魅力和现代传播手段动员全民抵抗，争取国际支持。",
+ desc:"你是一位在逆境中崛起的平民英雄。你原本可能不是传统意义上的政治家，但在危机面前展现出惊人的勇气和领导力。你善于利用现代传播手段赢得支持，用行动证明领导力不需要出身。",
+ q:"I need ammunition, not a ride."},
+{n:"雷杰普·埃尔多安",en:"Recep Erdoğan",t:"土耳其总统 (2014-)",d:[55,12,82,12,52,28,82,42],
+ ideo:"伊斯兰民粹主义 Islamic Populism",
+ ideoDesc:"将伊斯兰保守主义与民粹主义政治手法相结合。在经济上推行国家主导的发展模式，在社会上回归宗教传统，在政治上逐步集中权力。以\"人民意志\"为名义削弱制度制衡和世俗主义传统。",
+ desc:"你善于利用文化和宗教认同来动员支持者。你认为西方自由主义不是唯一的现代化路径，传统价值观同样可以与经济发展兼容。你有强烈的控制欲和政治生存本能。",
+ q:"Democracy is like a train: you get off once you reach your destination."},
+{n:"奥洛夫·帕尔梅",en:"Olof Palme",t:"瑞典首相 (1969-1986)",d:[22,90,15,88,42,88,62,58],
+ ideo:"北欧社会民主主义 Nordic Social Democracy",
+ ideoDesc:"资本主义框架内最完善的福利国家模式。通过高税收、全面社会保障、强大的工会和协商民主实现高度的社会平等。在国际上奉行和平主义和中立政策，积极支持第三世界国家的发展。",
+ desc:"你是一位有着强烈社会正义感的理想主义政治家。你相信通过民主和税收可以建立一个高度平等的社会。你关注弱势群体，在国际事务中站在和平与正义的一边。",
+ q:"Human beings need a framework of values that allows them to find meaning in their existence."},
+{n:"邓小平",en:"Deng Xiaoping",t:"中国改革开放总设计师 (1978-1992)",d:[72,15,42,32,72,52,42,95],
+ ideo:"市场社会主义 Market Socialism",
+ ideoDesc:"在坚持一党执政和公有制主体地位的前提下引入市场经济机制。以经济发展为核心目标，\"摸着石头过河\"地推进改革。政治上保持威权控制，经济上拥抱市场和全球化，形成了独特的\"中国模式\"。",
+ desc:"你是一位极其务实的战略家。你不在乎意识形态的争论，只关注实际效果。你善于化繁为简，用一句话点破问题本质。你的改革哲学是大胆试验、务实推进、不争论。",
+ q:"不管黑猫白猫，捉到老鼠就是好猫。"},
+{n:"纳伦德拉·莫迪",en:"Narendra Modi",t:"印度总理 (2014-)",d:[65,38,88,12,48,28,82,55],
+ ideo:"印度教民族主义 Hindu Nationalism",
+ ideoDesc:"以印度教文化认同为基础的民族主义意识形态，主张印度应回归其\"印度教文明\"本色。在经济上推行市场化改革和\"印度制造\"，在社会上强化印度教多数主义。善于利用科技和社交媒体进行政治动员。",
+ desc:"你善于将文化认同转化为政治动员力。你有强烈的民族自豪感和现代化愿景，相信传统文化和经济发展可以兼得。你工作勤奋、精力充沛，善于利用新技术连接大众。",
+ q:"India does not need to become anything. India needs to just become itself."}
+];
+
+// ========== QUESTIONS (50) ==========
+// s:[经济,权威,民族,社会,变革,外交,魅力,务实]
+const Q=[
+// ── 经济 ──
+{type:"likert",tn:"经济观",text:"关于政府在经济中的角色，你认为：",opts:[
+ {l:"政府应当全面控制关键产业和资源分配",s:[-40,0,-5,-5,5,0,0,-10]},
+ {l:"政府应在医疗、教育等领域发挥主导作用",s:[-15,5,0,10,0,5,0,5]},
+ {l:"政府和市场各有分工，政府做好监管和社保",s:[5,5,0,5,0,0,0,10]},
+ {l:"市场自由竞争是最佳的资源配置方式",s:[25,0,0,-5,0,0,0,5]},
+ {l:"政府干预越少越好，自由市场万岁",s:[40,-5,5,-10,5,-5,0,-5]}
+]},
+{type:"likert",tn:"经济观",text:"关于税收和社会福利：",opts:[
+ {l:"应大幅提高富人税率，实现财富再分配",s:[-25,5,-5,15,10,5,5,-10]},
+ {l:"适度提税扩大社会保障，让更多人受益",s:[-10,5,0,10,0,5,0,5]},
+ {l:"维持现有水平，不宜大幅调整",s:[5,0,0,0,-10,0,0,10]},
+ {l:"应当减税降费，让企业和个人自由支配收入",s:[25,-5,5,-10,0,-5,0,0]},
+ {l:"取消大部分福利，靠个人奋斗，不养懒人",s:[35,-10,10,-15,5,-5,-5,-10]}
+]},
+{type:"likert",tn:"经济观",text:"面对经济危机，你认为最有效的应对是：",opts:[
+ {l:"大规模国有化，由政府直接接管经济",s:[-35,-5,0,0,15,0,0,-15]},
+ {l:"政府大举投资基建和社会项目，拉动就业",s:[-10,5,0,5,5,0,5,10]},
+ {l:"降息宽松，同时适度财政刺激",s:[5,5,0,0,0,0,0,15]},
+ {l:"减税放松管制，让市场自我调节",s:[25,-5,5,-5,0,-5,0,5]},
+ {l:"什么都不做，衰退是市场的自我清洗",s:[35,-10,0,-10,-10,0,0,-10]}
+]},
+// ── 权威/民主 ──
+{type:"likert",tn:"权力观",text:"关于民主制度，你认为：",opts:[
+ {l:"多党民主是人类社会最好的制度安排",s:[5,35,-5,15,0,10,0,0]},
+ {l:"民主很重要，但需要因地制宜，不能一刀切",s:[0,10,10,5,-5,0,0,15]},
+ {l:"民主效率太低，发展中国家需要强有力的集中领导",s:[0,-25,15,-10,0,-5,0,10]},
+ {l:"民主是西方的骗局，只会带来混乱和分裂",s:[-5,-35,20,-15,0,-10,0,-10]}
+]},
+{type:"likert",tn:"权力观",text:"关于新闻自由和言论管控：",opts:[
+ {l:"言论完全自由，政府不应有任何审查权",s:[0,30,-5,20,5,5,0,-5]},
+ {l:"言论基本自由，但煽动暴力和仇恨应受限",s:[0,15,0,10,0,5,0,10]},
+ {l:"媒体自由需要在社会稳定的框架内运行",s:[0,-10,10,-5,-5,-5,0,10]},
+ {l:"国家安全和社会稳定优先于言论自由",s:[0,-25,15,-15,-5,-10,0,0]}
+]},
+{type:"likert",tn:"权力观",text:"如果在你的国家选举中输给了你认为很糟糕的对手：",opts:[
+ {l:"欣然接受，这就是民主的代价，下次再来",s:[0,30,-5,10,0,10,0,10]},
+ {l:"接受结果，但会用一切合法手段反对其政策",s:[0,15,5,5,0,0,0,5]},
+ {l:"如果选举不公正，人民有权不承认结果",s:[0,-10,10,0,15,-10,10,-10]},
+ {l:"如果对手会毁掉国家，就不能让他上台",s:[0,-25,15,-10,10,-15,5,-15]}
+]},
+// ── 民族/国际 ──
+{type:"likert",tn:"民族观",text:"关于移民和难民问题：",opts:[
+ {l:"应当开放边境，人人有权自由迁徙",s:[0,10,-30,25,10,15,0,-10]},
+ {l:"应积极接纳难民和移民，多元文化让社会更丰富",s:[0,10,-15,20,0,15,0,5]},
+ {l:"可以接纳，但需要有序管理和融入要求",s:[0,5,5,0,-5,0,0,15]},
+ {l:"应严格控制移民数量，优先保障本国公民利益",s:[0,-5,20,-15,-5,-10,0,5]},
+ {l:"完全关闭边境，本国人的工作和文化不容稀释",s:[0,-10,35,-25,0,-15,5,-10]}
+]},
+{type:"likert",tn:"民族观",text:"关于国际组织（如联合国、WTO等）：",opts:[
+ {l:"应让渡更多主权给国际组织，走向全球治理",s:[5,10,-30,15,5,15,0,-5]},
+ {l:"积极参与国际合作，但保留核心主权",s:[0,5,-10,5,0,10,0,10]},
+ {l:"国际组织有用，但不应干涉本国内政",s:[0,0,15,-5,-5,0,0,5]},
+ {l:"国际组织被大国操纵，应减少参与",s:[-5,-5,25,-10,0,-10,5,-5]},
+ {l:"退出大多数国际组织，本国优先",s:[0,-10,35,-15,5,-15,5,-15]}
+]},
+// ── 社会 ──
+{type:"likert",tn:"社会观",text:"关于传统价值观和社会变革：",opts:[
+ {l:"传统价值观是社会稳定的基石，应当维护",s:[0,-5,15,-30,-15,-5,0,0]},
+ {l:"传统值得尊重，但社会需要与时俱进",s:[0,5,5,-5,-5,0,0,10]},
+ {l:"个人自由最重要，社会应包容多元生活方式",s:[5,10,-10,25,5,10,0,5]},
+ {l:"应积极推动社会进步，打破一切歧视和偏见",s:[0,10,-15,35,15,10,5,-5]}
+]},
+{type:"likert",tn:"社会观",text:"关于环境保护和经济发展：",opts:[
+ {l:"环境保护应绝对优先，哪怕牺牲经济增长",s:[-10,5,-10,30,10,15,0,-10]},
+ {l:"环保和发展需要平衡，逐步转向绿色经济",s:[0,5,-5,15,0,5,0,15]},
+ {l:"发展是第一位的，环保不能阻碍进步",s:[10,-5,10,-15,-5,-5,0,5]},
+ {l:"气候变化被夸大了，不应为此牺牲经济利益",s:[15,-10,15,-25,-5,-10,5,-15]}
+]},
+// ── 变革 ──
+{type:"likert",tn:"变革观",text:"对现有社会秩序你的态度是：",opts:[
+ {l:"需要从根本上推翻和重建",s:[-10,-15,0,10,40,-15,10,-20]},
+ {l:"需要大刀阔斧的结构性改革",s:[0,5,0,10,20,-5,5,0]},
+ {l:"需要持续的渐进式改良",s:[5,10,0,5,-10,5,0,15]},
+ {l:"基本合理，不需要大的改变",s:[5,0,5,-5,-25,5,0,10]},
+ {l:"过去更好，应当恢复传统秩序",s:[0,-10,15,-20,-15,-5,0,-5]}
+]},
+{type:"likert",tn:"变革观",text:"你认为社会变革最有效的途径是：",opts:[
+ {l:"武装革命，只有暴力才能打破旧秩序",s:[-10,-20,5,0,35,-25,10,-20]},
+ {l:"大规模群众运动和社会动员",s:[-5,-5,5,10,25,-10,15,-5]},
+ {l:"通过选举和议会实现政策改变",s:[0,25,-5,10,-10,10,0,10]},
+ {l:"自上而下的精英改革",s:[0,-10,5,-5,0,0,-5,10]},
+ {l:"文化和教育的长期渗透",s:[0,10,-5,10,-5,10,-5,5]}
+]},
+// ── 外交 ──
+{type:"likert",tn:"外交观",text:"面对国际冲突，你的第一反应是：",opts:[
+ {l:"先礼后兵，谈判优先，但不排除军事选项",s:[0,0,5,0,0,-5,0,10]},
+ {l:"坚决用外交手段解决，战争永远是最坏选择",s:[0,10,-10,10,-5,25,0,5]},
+ {l:"以实力求和平，军事威慑是和平的保障",s:[0,-5,15,-5,0,-20,5,5]},
+ {l:"对敌人应先发制人，等待只会让对手更强",s:[0,-10,20,-10,10,-30,10,-10]},
+ {l:"不干涉别国事务，管好自己的国家就行",s:[0,0,5,-5,-10,10,-5,5]}
+]},
+// ── BINARY ──
+{type:"binary",tn:"二选一",text:"你认为什么更能保障人民的长期利益：",opts:[
+ {icon:"🏛",title:"强大的制度",desc:"完善的法律、独立的司法、权力制衡，让任何领导人都在规则内运作",s:[5,25,-5,10,-10,10,-15,10]},
+ {icon:"👤",title:"伟大的领袖",desc:"一个有远见、有魄力的领导人，能带领国家走出困境、实现伟业",s:[0,-20,10,-5,10,-5,20,-10]}
+]},
+{type:"binary",tn:"二选一",text:"面对不平等和贫困问题：",opts:[
+ {icon:"📊",title:"做大蛋糕",desc:"让经济自由增长，水涨船高，所有人都会受益",s:[30,-5,5,-10,0,-5,0,5]},
+ {icon:"🔀",title:"分好蛋糕",desc:"通过税收和福利进行再分配，直接帮助底层人民",s:[-25,10,-10,15,5,10,5,-5]}
+]},
+{type:"binary",tn:"二选一",text:"你认为个人自由和国家安全哪个更重要：",opts:[
+ {icon:"🕊",title:"个人自由",desc:"宁可承受一些安全风险，也不能让国家以安全之名侵犯公民权利",s:[5,25,-10,20,5,15,0,-5]},
+ {icon:"🛡",title:"国家安全",desc:"没有安全就没有自由，必要时可以限制部分个人权利",s:[-5,-20,20,-15,-5,-15,0,5]}
+]},
+{type:"binary",tn:"二选一",text:"全球化对你的国家来说：",opts:[
+ {icon:"🌍",title:"利大于弊",desc:"促进贸易、技术交流和文化理解，让世界更繁荣",s:[10,10,-25,15,0,15,0,10]},
+ {icon:"🏠",title:"弊大于利",desc:"导致产业外流、文化同质化，损害本国工人利益",s:[-5,-5,25,-10,5,-10,5,-5]}
+]},
+{type:"binary",tn:"二选一",text:"你更认同哪种外交哲学：",opts:[
+ {icon:"⚔️",title:"和平需要实力",desc:"只有强大的军事力量才能维护和平，软弱只会招致侵略",s:[0,-5,15,-5,0,-25,5,-5]},
+ {icon:"🕊",title:"和平需要对话",desc:"通过外交谈判和国际合作维护和平，军备竞赛只会加剧冲突",s:[0,10,-15,10,0,25,0,5]}
+]},
+{type:"binary",tn:"二选一",text:"关于历史上的殖民主义：",opts:[
+ {icon:"⚖️",title:"彻底清算",desc:"殖民者应为历史罪行道歉赔偿，被殖民国家有权要求正义",s:[-5,5,-5,15,15,5,5,-10]},
+ {icon:"📜",title:"向前看",desc:"历史已过去，沉溺于仇恨无益，应着眼于当前合作与发展",s:[5,0,5,-5,-10,5,0,15]}
+]},
+// ── SLIDER ──
+{type:"slider",tn:"程度判断",text:"在经济上，你的位置是：",
+ ll:"完全国有化/计划经济",rl:"完全自由市场",dims:[0]},
+{type:"slider",tn:"程度判断",text:"在政治上，你认为权力应该：",
+ ll:"高度集中",rl:"充分民主分散",dims:[1]},
+{type:"slider",tn:"程度判断",text:"在国家认同上，你的态度是：",
+ ll:"世界主义/全球公民",rl:"坚定的民族主义",dims:[2]},
+{type:"slider",tn:"程度判断",text:"在社会议题上，你的立场是：",
+ ll:"坚持传统价值",rl:"推动社会进步",dims:[3]},
+{type:"slider",tn:"程度判断",text:"对现有体制，你认为需要：",
+ ll:"维护稳定现状",rl:"根本性变革",dims:[4]},
+{type:"slider",tn:"程度判断",text:"在外交上，你倾向于：",
+ ll:"以军事实力为后盾",rl:"以和平对话为主",dims:[5]},
+// ── SCENARIO ──
+{type:"likert",tn:"情景模拟",
+ sc:"你的国家正面临严重经济衰退，失业率飙升，民众怨声载道。同时，邻国趁机在边境制造紧张局势。",
+ text:"作为领导人，你的优先应对是：",opts:[
+ {l:"先解决经济问题——启动大规模基建和就业计划",s:[-10,5,0,5,5,5,5,10]},
+ {l:"对外展示强硬——军事实力可以转移国内矛盾",s:[0,-10,20,-10,5,-20,10,-10]},
+ {l:"寻求国际援助和合作——不要试图独自扛过危机",s:[0,10,-15,5,0,15,0,10]},
+ {l:"推行激进改革——危机正是打破旧体制的好时机",s:[10,0,0,5,25,-5,5,-5]},
+ {l:"团结全国——发表演说，唤起民族精神共克时艰",s:[0,-5,15,0,5,-5,20,0]}
+]},
+{type:"likert",tn:"情景模拟",
+ sc:"一个邻国发生了严重的人道主义危机，独裁政府正在屠杀本国人民。国际社会呼吁干预。",
+ text:"你的立场是：",opts:[
+ {l:"必须立即军事干预，阻止屠杀是国际社会的道德义务",s:[0,5,-15,15,10,-15,10,-10]},
+ {l:"支持联合国主导的维和行动和制裁",s:[0,10,-15,10,0,5,0,10]},
+ {l:"提供人道主义援助，但不进行军事干预",s:[0,5,-5,10,-5,15,0,10]},
+ {l:"这是别国内政，不应干涉",s:[0,-5,15,-10,-10,0,0,5]},
+ {l:"先评估是否符合本国战略利益再决定",s:[0,-5,10,-10,-5,-5,0,15]}
+]},
+{type:"likert",tn:"情景模拟",
+ sc:"你赢得了大选，但议会中反对派占多数，处处阻挠你的政策推行。",
+ text:"你会怎么做？",opts:[
+ {l:"耐心谈判协商，寻求跨党派共识",s:[0,15,-5,5,-10,10,-5,15]},
+ {l:"直接诉诸民众，通过公投来推行我的政策",s:[0,-5,5,0,10,-5,15,-5]},
+ {l:"利用行政权力绕过议会，先做出成绩",s:[0,-20,10,-5,5,-5,5,-10]},
+ {l:"重新大选，让人民来做最终裁决",s:[0,10,0,5,5,0,5,0]},
+ {l:"逐步削弱反对派的力量和影响",s:[0,-25,10,-10,5,-10,0,-15]}
+]},
+{type:"likert",tn:"情景模拟",
+ sc:"你的国家发现了大量石油资源，足以让国家迅速致富。",
+ text:"你会如何使用这笔财富？",opts:[
+ {l:"建立主权财富基金，为子孙后代储蓄",s:[5,5,5,0,-10,5,-5,15]},
+ {l:"大力投资教育和科技，实现产业升级",s:[5,10,-5,10,5,5,0,10]},
+ {l:"全民分红，让每个公民直接受益",s:[-10,15,-5,10,5,5,10,0]},
+ {l:"加强军事建设，提升国际地位",s:[0,-10,25,-10,5,-20,5,-5]},
+ {l:"推行免费医疗教育住房等全面福利",s:[-20,5,-5,15,10,10,10,-5]}
+]},
+// ── PERSONALITY ──
+{type:"likert",tn:"人格测试",personality:true,text:"面对重大决策时，你通常：",opts:[
+ {l:"相信直觉，迅速做出判断",s:[0,0,0,0,5,0,15,-10]},
+ {l:"咨询专家，但最终自己拍板",s:[0,0,0,0,0,0,5,5]},
+ {l:"广泛听取意见，综合考虑后决定",s:[0,10,0,0,-5,5,-5,10]},
+ {l:"尽量拖延，等局势更明朗再说",s:[0,0,0,0,-15,5,-15,5]}
+]},
+{type:"likert",tn:"人格测试",personality:true,text:"你认为一个领导人最重要的品质是：",opts:[
+ {l:"坚定不移的意志力和决心",s:[0,-5,5,-5,10,-5,10,-10]},
+ {l:"倾听和理解不同声音的能力",s:[0,15,-5,10,-5,10,-5,10]},
+ {l:"远见卓识，能看到别人看不到的未来",s:[0,0,0,0,5,0,10,0]},
+ {l:"务实高效，以结果为导向",s:[5,0,0,0,-5,0,-10,20]},
+ {l:"与人民感同身受的同理心",s:[0,10,-5,15,0,10,10,0]}
+]},
+{type:"binary",tn:"性格测试",personality:true,text:"你在困境中更像：",opts:[
+ {icon:"🦁",title:"战斗者",desc:"迎难而上，绝不退缩，哪怕遍体鳞伤也要战到最后",s:[0,-5,5,-5,15,-15,15,-10]},
+ {icon:"🦊",title:"策略家",desc:"审时度势，灵活应变，用智慧而非蛮力解决问题",s:[0,5,-5,5,-5,5,-10,15]}
+]},
+{type:"binary",tn:"性格测试",personality:true,text:"你更倾向于：",opts:[
+ {icon:"🎤",title:"站在台前",desc:"我天生就是聚光灯下的人，善于感染和动员他人",s:[0,0,5,0,5,-5,25,-5]},
+ {icon:"🧠",title:"幕后操控",desc:"我更喜欢默默布局，让事情按我的计划推进",s:[0,0,0,0,0,0,-20,15]}
+]},
+{type:"binary",tn:"性格测试",personality:true,text:"面对不公正，你的本能反应是：",opts:[
+ {icon:"🔥",title:"愤怒与行动",desc:"不平则鸣，我不能对不公正坐视不管",s:[0,0,0,10,15,-10,15,-15]},
+ {icon:"🧊",title:"冷静与分析",desc:"先理解原因再寻找对策，情绪化解决不了问题",s:[0,5,0,-5,-10,5,-10,15]}
+]},
+{type:"likert",tn:"人格测试",personality:true,text:"别人最可能用什么词形容你：",opts:[
+ {l:"果断、强势、有魄力",s:[0,-5,5,-5,10,-5,10,-5]},
+ {l:"理性、冷静、深思熟虑",s:[0,5,0,0,-5,5,-15,15]},
+ {l:"热情、有感染力、充满能量",s:[0,0,0,5,5,-5,25,-5]},
+ {l:"温和、善良、值得信赖",s:[0,10,-5,10,-10,15,5,5]},
+ {l:"务实、高效、结果导向",s:[5,0,0,-5,-5,0,-10,20]}
+]},
+{type:"likert",tn:"人格测试",personality:true,text:"如果你有机会改变世界，你最想实现的是：",opts:[
+ {l:"消灭一切战争和冲突",s:[0,10,-15,10,5,30,5,-5]},
+ {l:"让每个人都有平等的机会和尊严",s:[-5,15,-10,25,10,10,5,0]},
+ {l:"让自己的国家成为世界最强大的国家",s:[0,-10,30,-10,5,-15,10,-5]},
+ {l:"建立一个高效运转的理想社会制度",s:[0,0,0,5,10,0,-5,0]},
+ {l:"让经济繁荣，人人富足",s:[15,0,5,-5,-5,0,0,15]}
+]},
+// ── RANKING ──
+{type:"ranking",tn:"价值排序",text:"请按重要性排列以下价值观（最重要排第一）：",items:[
+ {text:"自由 — 个人权利和公民自由",db:[1,3],k:"liberty"},
+ {text:"平等 — 社会公正和机会均等",db:[3,4],k:"equality"},
+ {text:"安全 — 国家安全和社会稳定",db:[2,5],k:"safety"},
+ {text:"繁荣 — 经济增长和物质富裕",db:[0,7],k:"wealth"},
+ {text:"传统 — 文化传承和道德根基",db:[2,3],k:"tradition"}
+]},
+{type:"ranking",tn:"价值排序",text:"你认为一个理想国家最重要的特征：",items:[
+ {text:"强大的军事力量和国际影响力",db:[2,5],k:"military"},
+ {text:"完善的民主制度和法治",db:[1,7],k:"democracy"},
+ {text:"高度的经济繁荣和科技领先",db:[0,7],k:"economy2"},
+ {text:"良好的社会福利和低贫富差距",db:[3,0],k:"welfare"},
+ {text:"团结的民族认同和文化自信",db:[2,6],k:"identity"}
+]}
+];
+
+// ========== STATE ==========
+let cur=0,ans=new Array(Q.length).fill(null),rkOrd={};
+function show(id,v){document.getElementById(id).classList.toggle('active',v)}
+function startQuiz(){show('startScreen',false);show('quizScreen',true);document.getElementById('progressBar').classList.remove('hidden');render()}
+
+function render(){
+  const q=Q[cur],c=document.getElementById('qContainer');
+  let h=`<div class="question-card">`;
+  h+=`<div class="q-number">Q${cur+1} / ${Q.length} <span class="q-type${q.personality?' personality-tag':''}">${q.tn}</span></div>`;
+  if(q.sc) h+=`<div class="q-scenario">${q.sc}</div>`;
+  h+=`<div class="q-text">${q.text}</div>`;
+  if(q.type==='likert'){
+    h+=`<div class="options-likert">`;
+    q.opts.forEach((o,i)=>{h+=`<div class="option-likert ${ans[cur]===i?'selected':''}" onclick="selL(${i})"><div class="option-radio"></div><div class="option-label">${o.l}</div></div>`});
+    h+=`</div>`;
+  } else if(q.type==='binary'){
+    h+=`<div class="options-binary">`;
+    q.opts.forEach((o,i)=>{h+=`<div class="option-binary ${ans[cur]===i?'selected':''}" onclick="selB(${i})"><span class="ob-icon">${o.icon}</span><div class="ob-title">${o.title}</div><div class="ob-desc">${o.desc}</div></div>`});
+    h+=`</div>`;
+  } else if(q.type==='slider'){
+    const v=ans[cur]!==null?ans[cur]:50;if(ans[cur]===null)ans[cur]=50;
+    h+=`<div class="options-slider"><div class="slider-labels"><span>${q.ll}</span><span>${q.rl}</span></div>
+    <div class="slider-ticks">${Array(11).fill(0).map(()=>`<div class="slider-tick"></div>`).join('')}</div>
+    <input type="range" min="0" max="100" value="${v}" oninput="updS(this.value)">
+    <div class="slider-pct" id="sPct">${v}%</div>
+    <div class="slider-desc" id="sDesc">${sDesc(v)}</div></div>`;
+  } else if(q.type==='ranking'){
+    if(!rkOrd[cur]){rkOrd[cur]=q.items.map((_,i)=>i);ans[cur]=rkOrd[cur].slice()}
+    h+=`<div class="options-ranking" id="rkC">`;
+    rkOrd[cur].forEach((idx,rk)=>{h+=`<div class="rank-item" draggable="true" data-idx="${idx}" ondragstart="dS(event)" ondragover="dO(event)" ondrop="dD(event)" ondragend="dE()"><div class="rank-num">${rk+1}</div><div class="rank-text">${q.items[idx].text}</div><div class="rank-handle">⠿</div></div>`});
+    h+=`</div>`;
+  }
+  h+=`</div>`;c.innerHTML=h;
+  const pct=Math.round(cur/Q.length*100);
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pPct').textContent=pct+'%';
+  document.getElementById('pLabel').textContent=`Q${cur+1} / ${Q.length}`;
+  document.getElementById('prevBtn').disabled=cur===0;
+  document.getElementById('nextBtn').textContent=cur===Q.length-1?'查看结果':'下一题';
+}
+
+function sDesc(v){
+  if(v<=15)return'极度偏左';if(v<=30)return'明显偏左';if(v<=42)return'略微偏左';
+  if(v<=58)return'中间立场';if(v<=70)return'略微偏右';if(v<=85)return'明显偏右';return'极度偏右';
+}
+function selL(i){ans[cur]=i;document.querySelectorAll('.option-likert').forEach((e,j)=>e.classList.toggle('selected',j===i))}
+function selB(i){ans[cur]=i;document.querySelectorAll('.option-binary').forEach((e,j)=>e.classList.toggle('selected',j===i))}
+function updS(v){ans[cur]=parseInt(v);document.getElementById('sPct').textContent=v+'%';document.getElementById('sDesc').textContent=sDesc(v)}
+
+let dragItem=null;
+function dS(e){dragItem=e.target.closest('.rank-item');dragItem.classList.add('dragging');e.dataTransfer.effectAllowed='move'}
+function dO(e){e.preventDefault();const t=e.target.closest('.rank-item');if(t&&t!==dragItem)t.classList.add('drag-over')}
+function dD(e){e.preventDefault();const t=e.target.closest('.rank-item');if(t&&t!==dragItem){const c=document.getElementById('rkC'),items=[...c.children];if(items.indexOf(dragItem)<items.indexOf(t))c.insertBefore(dragItem,t.nextSibling);else c.insertBefore(dragItem,t);rkOrd[cur]=[...c.children].map(el=>parseInt(el.dataset.idx));ans[cur]=rkOrd[cur].slice();c.querySelectorAll('.rank-num').forEach((el,i)=>el.textContent=i+1)}document.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'))}
+function dE(){if(dragItem)dragItem.classList.remove('dragging');document.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));dragItem=null}
+
+function nextQ(){
+  if(Q[cur].type!=='slider'&&Q[cur].type!=='ranking'&&ans[cur]===null){const cd=document.querySelector('.question-card');cd.style.animation='none';cd.offsetHeight;cd.style.animation='fadeUp 0.3s ease';return}
+  if(cur<Q.length-1){cur++;render();window.scrollTo({top:0,behavior:'smooth'})}else showLoad();
+}
+function prevQ(){if(cur>0){cur--;render();window.scrollTo({top:0,behavior:'smooth'})}}
+
+// ========== CALCULATE ==========
+function calc(){
+  let d=[50,50,50,50,50,50,50,50];
+  Q.forEach((q,qi)=>{
+    const a=ans[qi];if(a===null)return;
+    if(q.type==='likert'||q.type==='binary'){
+      const s=q.opts[a].s;for(let i=0;i<8;i++)d[i]+=s[i]*0.13;
+    } else if(q.type==='slider'){
+      const shift=(a-50)*0.38;q.dims.forEach(di=>{d[di]+=shift});
+    } else if(q.type==='ranking'){
+      a.forEach((idx,rank)=>{
+        const item=q.items[idx],w=(2-rank)*2.2;
+        const B={
+          liberty:[0,2,0,1.5,0.5,0.5,0,0],equality:[-1,1,-0.5,1.5,0.5,0.5,0,-0.5],
+          safety:[0,-1.5,1.5,-1,-1,-1.5,0,0.5],wealth:[1.5,0,0.5,-0.5,-0.5,0,0,1.5],
+          tradition:[0,-0.5,1.5,-2,-1,-0.5,0,0],military:[0,-1.5,2,-1,0.5,-2,0.5,-0.5],
+          democracy:[0,2,-0.5,1,0,1,-0.5,0.5],economy2:[1.5,0,0.5,-0.5,-0.5,0,0,1.5],
+          welfare:[-1.5,1,-0.5,1.5,0.5,1,0.5,-0.5],identity:[0,-0.5,2,-1,0.5,-0.5,1,0]
+        };
+        const b=B[item.k];if(b)for(let i=0;i<8;i++)d[i]+=w*b[i];
+      });
+    }
+  });
+  return d.map(v=>Math.max(0,Math.min(100,v)));
+}
+
+function findMatches(ud){
+  return L.map(l=>{
+    let dist=0;for(let i=0;i<8;i++)dist+=(ud[i]-l.d[i])**2;
+    dist=Math.sqrt(dist);
+    return {...l,sim:Math.max(0,Math.round((1-dist/283)*100)),dist};
+  }).sort((a,b)=>a.dist-b.dist);
+}
+
+// Determine user's political ideology based on dims
+function getIdeology(d){
+  // d:[经济,权威,民族,社会,变革,外交,魅力,务实]
+  const eco=d[0],auth=d[1],nat=d[2],soc=d[3],chg=d[4],dip=d[5];
+  if(eco<20&&auth<15&&chg>75) return {name:"革命共产主义 Revolutionary Communism",desc:"你主张通过革命手段消灭私有制和阶级差异，建立以公有制和计划经济为基础的社会。你相信只有彻底打破现有体制才能实现真正的社会平等。"};
+  if(eco<25&&auth<20&&chg<60) return {name:"威权社会主义 Authoritarian Socialism",desc:"你主张国家控制经济命脉和生产资料，通过集中的政治权力推行社会主义建设。你相信强有力的国家机器是实现社会平等的必要工具。"};
+  if(eco<30&&auth>65&&soc>60) return {name:"民主社会主义 Democratic Socialism",desc:"你在民主制度框架内追求社会主义目标，通过计划经济、国有化和再分配实现社会公平。你相信民主和社会主义不仅兼容，而且互相促进。"};
+  if(eco<40&&auth>70&&soc>65) return {name:"社会民主主义 Social Democracy",desc:"你主张在资本主义框架内通过民主手段实现社会公正。你支持混合经济、完善的社会福利体系和渐进式改良，而非革命性变革。"};
+  if(eco<40&&auth>50&&soc>50) return {name:"进步主义 Progressivism",desc:"你主张通过政府积极干预推动社会进步，关注公平、环保和少数群体权益。你相信改革可以在现有制度内实现，但步伐需要更快。"};
+  if(auth<15&&nat>70&&soc<20&&chg>70) return {name:"法西斯主义 Fascism",desc:"你主张极端的民族主义和国家至上，通过独裁权力实现所谓的民族复兴。这是一种否定个人自由、多元价值和民主制度的极端意识形态。"};
+  if(auth<20&&nat>60&&eco>60) return {name:"威权资本主义 Authoritarian Capitalism",desc:"你主张在政治上保持威权控制，在经济上推行市场化。你相信政治稳定和经济自由可以并存，强政府引导下的市场经济最有效率。"};
+  if(auth<25&&nat>65) return {name:"威权民族主义 Authoritarian Nationalism",desc:"你将强人政治与民族复兴相结合，通过集中权力维护国家利益和民族尊严。你不信任西方式民主，认为本国需要走自己的道路。"};
+  if(eco>75&&auth>55&&soc<30) return {name:"新自由主义 Neoliberalism",desc:"你主张最小化政府干预、私有化和自由贸易。你相信市场机制是最有效的资源配置方式，反对过度的福利国家和政府管制。"};
+  if(eco>70&&auth>50&&nat>55) return {name:"新保守主义 Neoconservatism",desc:"你结合了自由市场经济学与强硬的外交军事政策。在国内推行传统价值观，在国际上以实力维护本国主导地位。"};
+  if(eco>60&&nat>70&&auth<45) return {name:"右翼民粹主义 Right-wing Populism",desc:"你以\"人民\"对抗\"精英\"为核心叙事，结合经济民族主义和传统价值观。你质疑全球化和国际机构，强调本国优先。"};
+  if(eco>55&&auth>60&&nat<40) return {name:"古典自由主义 Classical Liberalism",desc:"你主张个人自由、有限政府、法治和自由市场。你相信政府的角色应限于保护个人权利和维护公共秩序，反对一切形式的专制。"};
+  if(auth>70&&soc>60&&eco>35&&eco<65) return {name:"自由国际主义 Liberal Internationalism",desc:"你主张通过国际合作、多边机制和民主价值观传播来维护世界和平。在国内支持社会改革，在国际上倡导人权和法治。"};
+  if(nat>60&&auth>45&&eco>40&&eco<65) return {name:"民族保守主义 National Conservatism",desc:"你强调国家主权、文化传统和民族认同，对全球化和移民持保留态度。你在经济上倾向中间偏右，在社会议题上持保守立场。"};
+  if(auth>55&&eco>35&&eco<65&&soc>40&&soc<60) return {name:"中间实用主义 Centrist Pragmatism",desc:"你超越传统左右之争，以理性分析和实际效果为决策依据。你不被意识形态束缚，根据具体问题选择最合适的解决方案。"};
+  if(eco<45&&nat>50&&chg>60&&auth<40) return {name:"民粹社会主义 Populist Socialism",desc:"你结合了左翼经济政策与民粹主义政治手法，主张通过国有化和社会福利实现公平，同时利用民族情感和反精英叙事动员大众。"};
+  // Default
+  if(eco<45) return {name:"左翼进步主义 Left Progressivism",desc:"你倾向于政府积极干预经济、推动社会公正和进步价值观。你关注平等、环保和弱势群体权益，主张渐进但坚定的社会变革。"};
+  return {name:"中间偏右自由主义 Centre-right Liberalism",desc:"你在经济上倾向自由市场，在政治上支持民主制度，在社会议题上持温和立场。你相信个人自由和市场效率，同时接受适度的社会保障。"};
+}
+
+// ========== RESULTS ==========
+function showLoad(){
+  show('quizScreen',false);document.getElementById('progressBar').classList.add('hidden');
+  show('loadingScreen',true);
+  setTimeout(()=>{show('loadingScreen',false);showResults()},2500);
+}
+
+function showResults(){
+  const ud=calc(),matches=findMatches(ud),best=matches[0],ideo=getIdeology(ud);
+  const dn=['经济观','权力观','民族观','社会观','变革观','外交观','领导魅力','务实程度'];
+  const dl=['国家控制','威权集中','国际主义','保守传统','维护秩序','鹰派强硬','技术官僚','意识形态'];
+  const dr=['自由市场','民主分散','民族主义','进步开放','激进变革','鸽派和平','魅力领袖','务实灵活'];
+
+  let h=`<div class="result-card"><div class="result-header">
+    <div class="result-match">YOUR CLOSEST MATCH</div>
+    <div class="result-name">${best.n}</div>
+    <div class="result-title">${best.en} · ${best.t}</div>
+    <div class="result-ideology">${best.ideo}</div><br>
+    <div class="result-pct">匹配度 ${best.sim}%</div>
+  </div><div class="result-body">
+    <div class="result-desc">${best.desc}</div>
+    <div class="result-quote">"${best.q}"</div>
+
+    <div class="ideology-card">
+      <h4>你的政治形象：${ideo.name}</h4>
+      <p>${ideo.desc}</p>
+    </div>
+
+    <div class="un-line"></div>
+    <div class="section-title">八维政治画像</div>
+    <div class="section-sub">BLUE = You · RED = ${best.en}</div>
+    <div class="radar-container"><canvas id="radarC" width="400" height="420" style="max-width:100%"></canvas></div>
+
+    <div class="dim-section">
+      <div class="dim-section-label">POLITICAL DIMENSIONS 政治维度</div>
+      <div class="dim-bars">`;
+  for(let i=0;i<6;i++){
+    h+=`<div class="dim-bar-item"><div class="dim-bar-labels"><span class="left">${dl[i]}</span><span class="name">${dn[i]}</span><span class="right">${dr[i]}</span></div>
+    <div class="dim-bar-track"><div class="dim-bar-marker leader-marker" style="left:${best.d[i]}%"></div><div class="dim-bar-marker" style="left:${ud[i]}%"></div></div></div>`;
+  }
+  h+=`</div></div><div class="dim-section"><div class="dim-section-label">PERSONALITY TRAITS 人格特质</div><div class="dim-bars">`;
+  for(let i=6;i<8;i++){
+    h+=`<div class="dim-bar-item"><div class="dim-bar-labels"><span class="left">${dl[i]}</span><span class="name">${dn[i]}</span><span class="right">${dr[i]}</span></div>
+    <div class="dim-bar-track"><div class="dim-bar-marker leader-marker" style="left:${best.d[i]}%"></div><div class="dim-bar-marker" style="left:${ud[i]}%"></div></div></div>`;
+  }
+  h+=`</div></div><div class="un-line"></div>
+    <div class="top-matches"><div class="section-title">RANKING 匹配排行</div><div class="section-sub">与你政治形象最相近的世界领导人</div>`;
+  matches.slice(0,10).forEach((m,i)=>{
+    h+=`<div class="match-item"><div class="match-rank">${i+1}</div><div class="match-info"><div class="match-name">${m.n}</div><div class="match-title-small">${m.en} · ${m.t}</div><div class="match-ideo">${m.ideo.split(' ')[0]}</div></div><div class="match-bar-wrap"><div class="match-bar"><div class="match-bar-inner" style="width:${m.sim}%"></div></div><div class="match-pct">${m.sim}%</div></div></div>`;
+  });
+  h+=`</div><div class="share-section"><button class="restart-btn" onclick="restart()">RESTART / 重新测试</button></div></div></div>
+  <div class="footer">本测试仅供娱乐与教育参考，不代表任何政治立场<br>This test is for entertainment and educational purposes only</div>`;
+  document.getElementById('resultScreen').innerHTML=h;show('resultScreen',true);
+  setTimeout(()=>drawRadar(ud,best.d,dn),150);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ========== RADAR ==========
+function drawRadar(u,l,labels){
+  const cv=document.getElementById('radarC');if(!cv)return;
+  const ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1;
+  cv.width=400*dpr;cv.height=420*dpr;cv.style.width='400px';cv.style.height='420px';ctx.scale(dpr,dpr);
+  const cx=200,cy=195,R=140,n=8,step=2*Math.PI/n,st=-Math.PI/2;
+  for(let r=1;r<=4;r++){const rr=r/4*R;ctx.beginPath();for(let i=0;i<=n;i++){const a=st+i*step;i?ctx.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a)):ctx.moveTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a))}ctx.closePath();ctx.strokeStyle='rgba(0,158,219,0.1)';ctx.lineWidth=1;ctx.stroke()}
+  for(let i=0;i<n;i++){const a=st+i*step;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.strokeStyle='rgba(0,158,219,0.08)';ctx.stroke()}
+  ctx.font='11px Inter,"Noto Sans SC"';ctx.fillStyle='#1A365D';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<n;i++){const a=st+i*step;ctx.fillText(labels[i],cx+(R+28)*Math.cos(a),cy+(R+28)*Math.sin(a))}
+  function poly(d,fc,sc,lw){ctx.beginPath();for(let i=0;i<n;i++){const a=st+i*step,r=d[i]/100*R;i?ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}ctx.closePath();ctx.fillStyle=fc;ctx.fill();ctx.strokeStyle=sc;ctx.lineWidth=lw;ctx.stroke()}
+  poly(l,'rgba(229,62,62,0.08)','rgba(229,62,62,0.35)',1.5);
+  poly(u,'rgba(0,158,219,0.12)','rgba(0,158,219,0.6)',2);
+  for(let i=0;i<n;i++){const a=st+i*step,r=u[i]/100*R;ctx.beginPath();ctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),4,0,Math.PI*2);ctx.fillStyle='#009EDB';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()}
+  ctx.font='10px Inter';ctx.textAlign='left';
+  ctx.fillStyle='rgba(0,158,219,0.6)';ctx.fillRect(120,400,10,10);ctx.fillStyle='#4A5568';ctx.fillText('Your Profile',135,409);
+  ctx.fillStyle='rgba(229,62,62,0.35)';ctx.fillRect(250,400,10,10);ctx.fillStyle='#4A5568';ctx.fillText('Matched Leader',265,409);
+}
+
+function restart(){cur=0;ans=new Array(Q.length).fill(null);rkOrd={};show('resultScreen',false);document.getElementById('resultScreen').innerHTML='';show('startScreen',true);window.scrollTo({top:0,behavior:'smooth'})}
+</script>
+</body>
+</html>
